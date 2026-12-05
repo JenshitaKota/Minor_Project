@@ -1,0 +1,40 @@
+name: Deploy AnchorRegistry to Sepolia
+
+# Run by hand from the Actions tab. Needs, under Settings > Secrets and variables > Actions:
+#   secret   DEPLOYER_PRIVATE_KEY      - a Sepolia wallet holding a little test ETH for gas
+#   secret   SEPOLIA_RPC_URL           - optional; defaults to a free public endpoint
+#   variable QA_ATTESTOR_ADDRESS       - public address of the backend's QA attestor wallet
+#   variable AUDITOR_ATTESTOR_ADDRESS  - public address of audit-service's Auditor wallet
+# Only addresses are given for the attestors: their private keys live only on the hosted
+# backend and audit-service. The deployed contract address is printed in the job log.
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          submodules: recursive
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Install
+        working-directory: contracts
+        run: npm ci
+
+      - name: Deploy
+        working-directory: contracts
+        env:
+          SEPOLIA_RPC_URL: ${{ secrets.SEPOLIA_RPC_URL || 'https://ethereum-sepolia-rpc.publicnode.com' }}
+          DEPLOYER_PRIVATE_KEY: ${{ secrets.DEPLOYER_PRIVATE_KEY }}
+          QA_ATTESTOR_ADDRESS: ${{ vars.QA_ATTESTOR_ADDRESS }}
+          AUDITOR_ATTESTOR_ADDRESS: ${{ vars.AUDITOR_ATTESTOR_ADDRESS }}
+        run: npm run deploy:sepolia
