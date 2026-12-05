@@ -15,6 +15,13 @@ import { errorHandler } from "./middleware/errorHandler";
 
 export const app = express();
 
+// Behind a hosting provider's reverse proxy (e.g. Render), every request arrives from the
+// proxy's IP unless Express is told to trust X-Forwarded-For - otherwise the login rate
+// limiter would lump all users into one bucket. Set TRUST_PROXY to the number of proxy
+// hops (1 on Render); leave unset locally.
+const trustProxyHops = Number(process.env.TRUST_PROXY ?? 0);
+if (trustProxyHops > 0) app.set("trust proxy", trustProxyHops);
+
 const corsOrigin = process.env.CORS_ORIGIN?.split(",").map((origin) => origin.trim());
 
 app.use(helmet());

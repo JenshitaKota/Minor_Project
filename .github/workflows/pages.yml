@@ -1,0 +1,72 @@
+name: Deploy frontend to GitHub Pages
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "frontend/**"
+      - ".github/workflows/pages.yml"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+concurrency:
+  group: pages
+  cancel-in-progress: true
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check the API addresses are set
+        env:
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_AUDIT_API_URL: ${{ vars.VITE_AUDIT_API_URL }}
+        run: |
+          if [ -z "$VITE_API_URL" ] || [ -z "$VITE_AUDIT_API_URL" ]; then
+            echo "::error::Set the repository variables VITE_API_URL and VITE_AUDIT_API_URL (Settings > Secrets and variables > Actions > Variables). See DEPLOY.md step 5."
+            exit 1
+          fi
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install
+        working-directory: frontend
+        run: npm ci
+
+      - name: Build
+        working-directory: frontend
+        env:
+          # A project site is served from https://<user>.github.io/<repo>/, not the root.
+          VITE_BASE: /${{ github.event.repository.name }}/
+          VITE_API_URL: ${{ vars.VITE_API_URL }}
+          VITE_AUDIT_API_URL: ${{ vars.VITE_AUDIT_API_URL }}
+        run: npm run build
+
+      # GitHub Pages has no server-side routing: serving index.html for unknown paths lets
+      # a refresh or a shared link to /login or /verify still load the React app.
+      - name: Add SPA fallback
+        run: cp frontend/dist/index.html frontend/dist/404.html
+
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: frontend/dist
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

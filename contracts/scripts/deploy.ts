@@ -11,18 +11,29 @@ import { ethers } from "hardhat";
 const REQUIRED_CONFIRMATIONS = 2;
 
 async function main() {
-  // Accounts #1 and #2 are Hardhat's well-known default local-dev accounts (same
+  // Locally, accounts #1 and #2 are Hardhat's well-known default dev accounts (same
   // public, no-real-value test keys already used for account #0 as deployer/owner).
-  const [deployer, qaAttestor, auditorAttestor] = await ethers.getSigners();
+  // On a public network (e.g. `--network sepolia`) only the deployer's key is loaded, so
+  // the two attestors' ADDRESSES must be given explicitly - their private keys stay with
+  // the backend and audit-service respectively and never touch this script.
+  const signers = await ethers.getSigners();
+  const deployer = signers[0];
+  const qaAttestor = process.env.QA_ATTESTOR_ADDRESS ?? signers[1]?.address;
+  const auditorAttestor = process.env.AUDITOR_ATTESTOR_ADDRESS ?? signers[2]?.address;
+  if (!qaAttestor || !auditorAttestor) {
+    throw new Error(
+      "Set QA_ATTESTOR_ADDRESS and AUDITOR_ATTESTOR_ADDRESS when deploying to a network with only one configured account"
+    );
+  }
   console.log("Deploying AnchorRegistry with owner:", deployer.address);
-  console.log("  QA attestor:", qaAttestor.address);
-  console.log("  Auditor attestor:", auditorAttestor.address);
+  console.log("  QA attestor:", qaAttestor);
+  console.log("  Auditor attestor:", auditorAttestor);
   console.log("  requiredConfirmations:", REQUIRED_CONFIRMATIONS);
 
   const AnchorRegistry = await ethers.getContractFactory("AnchorRegistry");
   const registry = await AnchorRegistry.deploy(
     deployer.address,
-    [qaAttestor.address, auditorAttestor.address],
+    [qaAttestor, auditorAttestor],
     REQUIRED_CONFIRMATIONS
   );
   await registry.waitForDeployment();

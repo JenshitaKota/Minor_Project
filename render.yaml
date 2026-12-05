@@ -1,0 +1,65 @@
+# Render Blueprint: the main backend and the independent audit-service as two separate
+# web services (separate processes, keys and JWT secrets - see docs/technical-disclosure.md).
+# Values marked `sync: false` are asked for when the Blueprint is first applied.
+# Step-by-step setup: DEPLOY.md.
+
+services:
+  - type: web
+    name: pharmachain-backend
+    runtime: node
+    plan: free
+    rootDir: backend
+    buildCommand: npm ci --include=dev && npx prisma generate && npm run build
+    # Migrations and the idempotent demo-user seed run on every start, so a fresh
+    # database is ready to log into without any manual step.
+    startCommand: npx prisma migrate deploy && npx prisma db seed && npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: DATABASE_URL
+        sync: false
+      - key: JWT_SECRET
+        generateValue: true
+      - key: RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: CONTRACT_ADDRESS
+        sync: false
+      - key: QA_ATTESTOR_PRIVATE_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://jenshitakota.github.io
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: TRUST_PROXY
+        value: "1"
+
+  - type: web
+    name: pharmachain-audit-service
+    runtime: node
+    plan: free
+    rootDir: audit-service
+    # `npm run build` first copies backend/prisma/schema.prisma in (prebuild), so the
+    # whole repository must be present - which it is on Render; rootDir only sets the cwd.
+    buildCommand: npm ci --include=dev && npm run build
+    startCommand: npm start
+    healthCheckPath: /health
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: AUDIT_DATABASE_URL
+        sync: false
+      - key: AUDIT_JWT_SECRET
+        generateValue: true
+      - key: RPC_URL
+        value: https://ethereum-sepolia-rpc.publicnode.com
+      - key: CONTRACT_ADDRESS
+        sync: false
+      - key: AUDITOR_ATTESTOR_PRIVATE_KEY
+        sync: false
+      - key: CORS_ORIGIN
+        value: https://jenshitakota.github.io
+      - key: COOKIE_SAMESITE
+        value: none
+      - key: TRUST_PROXY
+        value: "1"

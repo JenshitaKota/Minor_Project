@@ -16,14 +16,24 @@ const loginSchema = z.object({
 
 const TOKEN_COOKIE_MAX_AGE_MS = 8 * 60 * 60 * 1000;
 
+// "lax" (the default) is right when the frontend and this API share a site, as in local
+// dev. A hosted deployment where the frontend lives on a different site (e.g. GitHub
+// Pages calling an API on another domain) needs COOKIE_SAMESITE=none, which browsers
+// only accept together with Secure. Set/clear must use identical attributes, or a
+// cross-site logout's clearing Set-Cookie is ignored.
+const rawSameSite = process.env.COOKIE_SAMESITE;
+const COOKIE_SAMESITE: "lax" | "strict" | "none" =
+  rawSameSite === "none" || rawSameSite === "strict" ? rawSameSite : "lax";
+
+const COOKIE_BASE_OPTIONS = {
+  httpOnly: true,
+  sameSite: COOKIE_SAMESITE,
+  secure: COOKIE_SAMESITE === "none" || process.env.NODE_ENV === "production",
+  path: "/",
+};
+
 function setTokenCookie(res: import("express").Response, token: string) {
-  res.cookie("token", token, {
-    httpOnly: true,
-    sameSite: "lax",
-    secure: process.env.NODE_ENV === "production",
-    maxAge: TOKEN_COOKIE_MAX_AGE_MS,
-    path: "/",
-  });
+  res.cookie("token", token, { ...COOKIE_BASE_OPTIONS, maxAge: TOKEN_COOKIE_MAX_AGE_MS });
 }
 
 authRouter.post(
@@ -47,7 +57,7 @@ authRouter.post(
 );
 
 authRouter.post("/logout", (_req, res) => {
-  res.clearCookie("token", { path: "/" });
+  res.clearCookie("token", COOKIE_BASE_OPTIONS);
   res.status(204).end();
 });
 
