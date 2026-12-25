@@ -31,6 +31,7 @@ You need Node.js 22. PostgreSQL is included through an npm package.
 
 1. Run `npm install` in `contracts/`, `backend/`, `audit-service/` and `frontend/`.
 2. Copy `.env.example` to `.env` in `backend/` and `audit-service/`, and fill in the blanks. For the attestor keys, use two different test accounts printed by the local Hardhat node.
+   On a fresh local chain, `CONTRACT_ADDRESS` is always `0x5FbDB2315678afecb367f032d93F642f64180aa3`.
 3. On Windows, start everything with:
 
    ```powershell
