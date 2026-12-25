@@ -59,6 +59,7 @@ batchesRouter.get(
     const batch = await prisma.batch.findUnique({
       where: { id: req.params.id },
       include: {
+        _count: { select: { records: true } },
         records: {
           orderBy: { createdAt: "asc" },
           include: { equipment: true, events: { orderBy: { createdAt: "asc" } } },

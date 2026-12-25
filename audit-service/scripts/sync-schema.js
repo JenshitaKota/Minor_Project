@@ -10,5 +10,8 @@ const path = require("path");
 const source = path.join(__dirname, "..", "..", "backend", "prisma", "schema.prisma");
 const dest = path.join(__dirname, "..", "prisma", "schema.prisma");
 
+// The destination folder only ever holds this generated copy, which is gitignored, so it
+// does not exist on a fresh clone.
+fs.mkdirSync(path.dirname(dest), { recursive: true });
 fs.copyFileSync(source, dest);
 console.log(`Synced ${source} -> ${dest}`);

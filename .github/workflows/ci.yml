@@ -2,7 +2,6 @@ name: CI
 
 on:
   push:
-    branches: [main, master]
   pull_request:
     branches: [main, master]
 
@@ -44,6 +43,8 @@ jobs:
       # can anchor anything alone. See AnchorRegistry.sol / contracts/scripts/deploy.ts.
       QA_ATTESTOR_PRIVATE_KEY: "0x59c6995e998f97a5a0044966f0945389dc9e86dae88c7a8412f4603b6b78690d"
       AUDITOR_ATTESTOR_PRIVATE_KEY: "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a"
+      # The backend tests sign as the Auditor through this one (see backend/.env.example).
+      TEST_AUDITOR_PRIVATE_KEY: "0x5de4111afa1a4b94908f83103eb1f1706367c2e68ca870fc3fb9a804cdab365a"
     steps:
       - uses: actions/checkout@v4
         with:
@@ -85,3 +86,36 @@ jobs:
       - name: Run backend tests
         working-directory: backend
         run: npm test
+
+      # Runs here because it needs the same local chain and the backend's migrations.
+      - name: Install audit-service dependencies
+        working-directory: audit-service
+        run: npm ci
+
+      - name: Run audit-service tests
+        working-directory: audit-service
+        env:
+          TEST_QA_PRIVATE_KEY: ${{ env.QA_ATTESTOR_PRIVATE_KEY }}
+        run: npm test
+
+  frontend:
+    name: Frontend (Vitest + build)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run frontend tests
+        working-directory: frontend
+        run: npm test
+
+      - name: Build frontend
+        working-directory: frontend
+        run: npm run build

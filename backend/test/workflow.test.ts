@@ -61,6 +61,26 @@ describe("batch and record lifecycle", () => {
     expect(verifyRes.body.matches).toBe(true);
   });
 
+  it("reports how many records a single batch has", async () => {
+    const batchRes = await request(app)
+      .post("/batches")
+      .set("Authorization", auth(operatorToken))
+      .send({ batchNumber: uniqueId("BATCH"), product: "Test Product", plannedQuantity: 1000 });
+    const batchId = batchRes.body.id;
+
+    for (const stage of ["Mixing", "Coating"]) {
+      const createRes = await request(app)
+        .post("/records")
+        .set("Authorization", auth(operatorToken))
+        .send({ batchId, stage, content: { operator: "Test Op", observedQuantity: 990 } });
+      expect(createRes.status).toBe(201);
+    }
+
+    const detailRes = await request(app).get(`/batches/${batchId}`).set("Authorization", auth(operatorToken));
+    expect(detailRes.status).toBe(200);
+    expect(detailRes.body._count.records).toBe(2);
+  });
+
   it("blocks a QA_MANAGER from ever reaching the co-sign endpoint (role gate)", async () => {
     const batchRes = await request(app)
       .post("/batches")

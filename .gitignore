@@ -21,9 +21,8 @@ backend/.pgdata/
 backend/.pgdata-test/
 backend/test/runtime.json
 backend/src/generated/
+# local editor and tool folders
 backend/.*/
-backend/.windsurf/
-backend/.agents/
 backend/skills-lock.json
 
 # audit-service
