@@ -52,7 +52,7 @@ Each wallet pays a small gas fee per transaction. Get test ETH from a faucet suc
    CREATE ROLE audit_readonly LOGIN PASSWORD 'pick-a-long-password';
    GRANT CONNECT ON DATABASE neondb TO audit_readonly;
    GRANT USAGE ON SCHEMA public TO audit_readonly;
-   GRANT SELECT ON "User", "ManufacturingRecord", "EquipmentCalibration" TO audit_readonly;
+   GRANT SELECT ON "User", "ManufacturingRecord", "EquipmentCalibration", "RecordEvent" TO audit_readonly;
    ```
 
    Your **AUDIT_DATABASE_URL** is the same connection string with `audit_readonly` and that password swapped in for the user and password.

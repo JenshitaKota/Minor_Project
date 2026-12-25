@@ -30,9 +30,17 @@ async function assertChainReachable(rpcUrl: string) {
   }
 }
 
+function assertEnvSet(names: string[]) {
+  const missing = names.filter((name) => !process.env[name]);
+  if (missing.length > 0) {
+    throw new Error(`Missing required test env vars: ${missing.join(", ")} - see .env.example.`);
+  }
+}
+
 export default async function setup() {
   dotenv.config({ path: path.join(__dirname, "..", ".env") });
 
+  assertEnvSet(["RPC_URL", "CONTRACT_ADDRESS", "AUDITOR_ATTESTOR_PRIVATE_KEY", "TEST_QA_PRIVATE_KEY"]);
   await assertChainReachable(process.env.RPC_URL!);
 
   if (fs.existsSync(TEST_DATA_DIR)) {
@@ -68,7 +76,9 @@ export default async function setup() {
   await admin.query("CREATE ROLE audit_readonly_test LOGIN PASSWORD 'audit_readonly_test'");
   await admin.query(`GRANT CONNECT ON DATABASE ${TEST_DB_NAME} TO audit_readonly_test`);
   await admin.query("GRANT USAGE ON SCHEMA public TO audit_readonly_test");
-  await admin.query('GRANT SELECT ON "User", "ManufacturingRecord", "EquipmentCalibration" TO audit_readonly_test');
+  await admin.query(
+    'GRANT SELECT ON "User", "ManufacturingRecord", "EquipmentCalibration", "RecordEvent" TO audit_readonly_test'
+  );
   await admin.end();
 
   const seedAdapter = new PrismaPg({ connectionString: SUPERUSER_DATABASE_URL });

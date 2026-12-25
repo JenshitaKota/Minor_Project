@@ -9,6 +9,7 @@
     "start": "node dist/index.js",
     "db:start": "ts-node --transpile-only scripts/start-db.ts",
     "pretest": "prisma generate",
+    "seed:demo": "node --env-file=.env scripts/seed-demo.mjs",
     "test": "vitest run"
   },
   "dependencies": {
