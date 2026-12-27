@@ -2,6 +2,8 @@
 
 Batch records for medicine manufacturing that can't be quietly changed after approval.
 
+**[Try the live demo](https://jenshitakota.github.io/pharmachain/)**. It runs in your browser with sample data and a simulated blockchain, so there is nothing to install.
+
 Every approved record gets a fingerprint stored on a blockchain. If anyone edits the record later, even directly in the database, the fingerprints stop matching and the app says so.
 
 ![A record whose net weight was changed in the database after approval, shown as tampered](docs/images/tamper-check.png)

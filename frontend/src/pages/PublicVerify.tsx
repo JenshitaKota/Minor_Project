@@ -25,7 +25,7 @@ export default function PublicVerify() {
       setState("found");
     } catch (err) {
       const message = err instanceof Error ? err.message : "Something went wrong";
-      if (message.toLowerCase().includes("no records found")) {
+      if (/no (records|batch) found/i.test(message)) {
         setState("not-found");
       } else {
         setErrorMessage(message);

@@ -22,8 +22,13 @@ const AUDIT_API_BASE = import.meta.env.VITE_AUDIT_API_URL || "http://localhost:4
 // token theft via localStorage). `credentials: "include"` sends and receives it. Each
 // service's cookie is scoped to its own origin, so this factory is reused for both
 // rather than assuming a single shared session.
-function makeRequest(base: string) {
+function makeRequest(base: string, service: "api" | "audit") {
   return async function request<T>(path: string, options?: RequestInit): Promise<T> {
+    // The demo build has no servers: see demo/server.ts.
+    if (import.meta.env.VITE_DEMO === "true") {
+      return (await import("./demo/server")).demoRequest(service, path, options) as Promise<T>;
+    }
+
     const res = await fetch(`${base}${path}`, {
       credentials: "include",
       headers: { "Content-Type": "application/json" },
@@ -40,8 +45,8 @@ function makeRequest(base: string) {
   };
 }
 
-const request = makeRequest(API_BASE);
-const auditRequest = makeRequest(AUDIT_API_BASE);
+const request = makeRequest(API_BASE, "api");
+const auditRequest = makeRequest(AUDIT_API_BASE, "audit");
 
 export interface PublicVerifyRecord {
   recordId: string;

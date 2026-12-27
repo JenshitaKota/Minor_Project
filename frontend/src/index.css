@@ -925,3 +925,57 @@ input, textarea {
   color: var(--color-text-muted);
   text-align: right;
 }
+
+.demo-banner {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 16px;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 20px;
+  font-size: 14px;
+  line-height: 1.45;
+  text-align: center;
+  position: relative;
+  margin: -32px -24px 32px;
+  background: var(--color-warning-bg);
+  border-bottom: 1px solid var(--color-warning-border);
+}
+
+@media (max-width: 760px) {
+  #root {
+    padding: 32px 16px 80px;
+  }
+  .login-page,
+  .verify-page {
+    margin-inline: -16px;
+  }
+  .demo-banner {
+    margin-inline: -16px;
+  }
+  .layout {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-header,
+  .header-actions {
+    flex-wrap: wrap;
+    gap: 10px 16px;
+  }
+  .meta-grid {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .panel {
+    padding: 16px;
+    min-width: 0;
+    overflow-x: auto;
+  }
+  .content-table input,
+  .content-table select {
+    width: 100%;
+    min-width: 0;
+  }
+  .hash,
+  .detail {
+    overflow-wrap: anywhere;
+  }
+}
